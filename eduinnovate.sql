@@ -34,30 +34,6 @@ CREATE TABLE `anuncios` (
   `fecha_publicacion` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Volcado de datos para la tabla `anuncios`
---
-
-INSERT INTO `anuncios` (`id`, `titulo`, `contenido`, `fecha_publicacion`) VALUES
-(9, 'Bienvenidos', 'Bienvenidos esta es la sección de anuncios', '2024-08-18 00:16:51'),
-(10, 'Importante', 'Hola', '2024-09-12 23:59:22'),
-(26, 'hola', 'cvxvxvxv', '2024-09-13 00:52:11'),
-(27, 'hola', 'cvxvxvxv', '2024-09-13 00:52:13'),
-(28, 'hola', 'cvxvxvxv', '2024-09-13 00:52:14'),
-(29, 'hola', 'cvxvxvxv', '2024-09-13 00:52:14'),
-(32, 'hola', 'cvxvxvxv', '2024-09-13 00:52:14'),
-(33, 'hola', 'cvxvxvxv', '2024-09-13 00:52:15'),
-(35, 'hola', 'cvxvxvxv', '2024-09-13 00:52:15'),
-(36, 'hola', 'cvxvxvxv', '2024-09-13 00:52:15'),
-(37, 'hola', 'cvxvxvxv', '2024-09-13 00:52:15'),
-(38, 'hola', 'cvxvxvxv', '2024-09-13 00:52:16'),
-(39, 'hola', 'cvxvxvxv', '2024-09-13 00:52:16'),
-(41, 'hola', 'cvxvxvxv', '2024-09-13 00:52:27'),
-(48, 'Importante', 'fsfslkfsñkjfdñkf', '2024-09-13 01:18:53'),
-(49, 'hola', 'sdfsdfsdff', '2024-09-13 01:19:14'),
-(55, 'sadsa', 'asdasd', '2024-09-13 01:43:27'),
-(66, 'sad', 'adasd', '2024-09-13 19:05:18'),
-(67, 'Hola', 'Bienvenid@', '2024-09-13 19:33:58');
 
 -- --------------------------------------------------------
 
@@ -70,14 +46,6 @@ CREATE TABLE `carreras` (
   `nombre` varchar(100) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Volcado de datos para la tabla `carreras`
---
-
-INSERT INTO `carreras` (`id`, `nombre`) VALUES
-(1, 'Ingenieria en Informática'),
-(2, 'Sistemas'),
-(3, 'Telemática');
 
 -- --------------------------------------------------------
 
@@ -91,19 +59,6 @@ CREATE TABLE `carrera_estudiantes` (
   `carrera_id` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Volcado de datos para la tabla `carrera_estudiantes`
---
-
-INSERT INTO `carrera_estudiantes` (`id`, `estudiante_id`, `carrera_id`) VALUES
-(1, 1, 1),
-(2, 2, 1),
-(3, 4, 2),
-(4, 3, 2),
-(6, 4, 3),
-(7, 3, 3),
-(8, 2, 3),
-(9, 1, 3);
 
 -- --------------------------------------------------------
 
@@ -121,12 +76,6 @@ CREATE TABLE `coordinadores` (
   `password` varchar(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Volcado de datos para la tabla `coordinadores`
---
-
-INSERT INTO `coordinadores` (`id`, `nombre`, `apellido`, `cedula`, `email`, `telefono`, `password`) VALUES
-(2, 'Anthony', 'Gómez', '30694129', 'gomezanthonydavid@gmail.com', '04125123654', '$2y$10$S9ogIiSGuapIHKd.4n3sJujhZNZP.s5AK00zZWjeFga.7jgbX6poi');
 
 -- --------------------------------------------------------
 
@@ -141,16 +90,6 @@ CREATE TABLE `cursos` (
   `profesor_id` int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Volcado de datos para la tabla `cursos`
---
-
-INSERT INTO `cursos` (`id`, `nombre`, `carrera_id`, `profesor_id`) VALUES
-(7, 'Programación', 1, 3),
-(8, 'Matematica', 2, 3),
-(9, 'Base de datos', 1, 3),
-(10, 'Matematica', 1, 4),
-(12, 'Proyecto sociotecnológico', 3, 3);
 
 -- --------------------------------------------------------
 
@@ -168,15 +107,6 @@ CREATE TABLE `estudiantes` (
   `password` varchar(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Volcado de datos para la tabla `estudiantes`
---
-
-INSERT INTO `estudiantes` (`id`, `cedula`, `nombre`, `apellido`, `email`, `telefono`, `password`) VALUES
-(1, '30694129', 'Anthony', 'Gómez', 'gomezanthonydavid@gmail.com', '04125123654', '$2y$10$9yKobGCRJqjRHf0idXFM..Hjdd2tMw9.ew8hd.zdftWu/e8aghjnu'),
-(2, '30694029', 'David', 'Herrera', 'anthonydavidgomez72@gmail.com', '04263505265', '$2y$10$NMz/hYnbigLwhy7x1/Qv6ucMtujBQP/nM2t8CwUWQAc5oxUFMg4TK'),
-(3, '12281228', 'Luis', 'Niazoa', 'luisniazoa@gmail.com', '04145076501', '$2y$10$pV0RIImNLjZa1bi3pG/fLO8c4yy5cmJFeLr4aufGjNVnz8jaEG40y'),
-(4, '13644404', 'José', 'Gómez', 'joseantgomez1975@gmail.com', '04160552411', '$2y$10$OjabgyaDGftHj8FOo1KMqOFUnJrNcQClJe93Rq.rG7zssH1A8GKma');
 
 -- --------------------------------------------------------
 
@@ -194,42 +124,6 @@ CREATE TABLE `mensajes` (
   `fecha_hora` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Volcado de datos para la tabla `mensajes`
---
-
-INSERT INTO `mensajes` (`id`, `curso_id`, `usuario_id`, `mensaje`, `archivo`, `nombre_remitente`, `fecha_hora`) VALUES
-(220, 7, 3, 'Bienvenidos al curso de Programación', NULL, 'Anthony Gómez', '2024-08-17 20:18:55'),
-(222, 7, 3, 'Base de datos', 'eduinnovate (3).sql', 'Anthony Gómez', '2024-08-17 20:19:40'),
-(434, 9, 2, 'hola', NULL, 'David Herrera', '2024-08-18 12:55:25'),
-(464, 9, 2, 'h', NULL, 'David Herrera', '2024-08-18 13:47:35'),
-(465, 7, 1, 'Hola', NULL, 'Anthony Gómez', '2024-09-09 11:04:52'),
-(466, 7, 3, 'sfsfsf', NULL, 'Anthony Gómez', '2024-09-13 12:21:59'),
-(467, 7, 3, 'zxzx<', NULL, 'Anthony Gómez', '2024-09-13 12:22:50'),
-(468, 7, 3, 'adsadasd', NULL, 'Anthony Gómez', '2024-09-13 12:33:56'),
-(469, 7, 3, 'hola', NULL, 'Anthony Gómez', '2024-09-13 13:33:23'),
-(470, 7, 3, 'asdasd', NULL, 'Anthony Gómez', '2024-09-13 13:34:19'),
-(471, 7, 3, 'hola mundo', NULL, 'Anthony Gómez', '2024-09-13 13:36:39'),
-(472, 7, 3, 'hola mundo', NULL, 'Anthony Gómez', '2024-09-13 13:41:01'),
-(473, 7, 3, 'hola mundo', NULL, 'Anthony Gómez', '2024-09-13 13:44:21'),
-(474, 7, 3, 'sfdsdfsf', NULL, 'Anthony Gómez', '2024-09-13 13:48:13'),
-(475, 7, 3, 'sfdfd', NULL, 'Anthony Gómez', '2024-09-13 13:48:23'),
-(476, 7, 3, 'dfsfd', NULL, 'Anthony Gómez', '2024-09-13 13:52:28'),
-(477, 7, 3, 'asdads', NULL, 'Anthony Gómez', '2024-09-13 14:04:10'),
-(478, 7, 2, 'hola mundo', NULL, 'David Herrera', '2024-09-13 14:34:31'),
-(479, 7, 2, 'asas', NULL, 'David Herrera', '2024-09-13 14:36:01'),
-(480, 7, 2, 'asdasdsd', NULL, 'David Herrera', '2024-09-13 14:41:54'),
-(481, 7, 2, 'gfghh', NULL, 'David Herrera', '2024-09-13 14:42:56'),
-(482, 7, 2, 'asdasd', NULL, 'David Herrera', '2024-09-13 15:03:57'),
-(483, 7, 2, 'asdad', NULL, 'David Herrera', '2024-09-13 15:04:07'),
-(484, 7, 2, 'asdsad', NULL, 'David Herrera', '2024-09-13 15:04:55'),
-(485, 7, 3, 'asdads', NULL, 'Anthony Gómez', '2024-09-13 15:06:25'),
-(486, 7, 3, 'ljkl', NULL, 'Anthony Gómez', '2024-09-13 15:07:44'),
-(487, 7, 3, ',jhljj', NULL, 'Anthony Gómez', '2024-09-13 15:09:45'),
-(488, 7, 2, 'asdasd', NULL, 'David Herrera', '2024-09-13 15:26:23'),
-(489, 7, 2, 'asdasd', NULL, 'David Herrera', '2024-09-13 15:27:16'),
-(490, 7, 2, 'asdasd', NULL, 'David Herrera', '2024-09-13 15:32:34'),
-(491, 7, 3, 'Hola', NULL, 'Anthony Gómez', '2024-09-13 15:34:15');
 
 -- --------------------------------------------------------
 
@@ -247,13 +141,6 @@ CREATE TABLE `profesores` (
   `password` varchar(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Volcado de datos para la tabla `profesores`
---
-
-INSERT INTO `profesores` (`id`, `nombre`, `apellido`, `cedula`, `email`, `telefono`, `password`) VALUES
-(3, 'Anthony', 'Gómez', '30694029', 'gomezanthonydavid@gmail.com', '04125123654', '$2y$10$IKT6FBlLJu.Y5oY5bwCIoupZ94Taz3Lc4wOixnwGYNjruDOSW3WZS'),
-(4, 'David', 'Herrera', '30694129', 'anthonydavidgomez72@gmail.com', '04263505265', '$2y$10$OtSjfjwiHEbe/JoZHt6AoeQWt3IxL9KUjH13KCBsW7hIvb.GQwyre');
 
 --
 -- Índices para tablas volcadas
