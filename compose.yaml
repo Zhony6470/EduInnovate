@@ -1,0 +1,53 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${EDUINNOVATE_WEB_PORT:-8080}:80"
+    environment:
+      EDUINNOVATE_DB_HOST: db
+      EDUINNOVATE_DB_USER: "${EDUINNOVATE_DB_USER:?Configura EDUINNOVATE_DB_USER en .env}"
+      EDUINNOVATE_DB_PASSWORD: "${EDUINNOVATE_DB_PASSWORD:?Configura EDUINNOVATE_DB_PASSWORD en .env}"
+      EDUINNOVATE_DB_NAME: "${EDUINNOVATE_DB_NAME:-eduinnovate}"
+      EDUINNOVATE_DB_PORT: "3306"
+    volumes:
+      - ./:/var/www/html
+      - ./uploads:/var/www/html/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: "${EDUINNOVATE_DB_NAME:-eduinnovate}"
+      MARIADB_USER: "${EDUINNOVATE_DB_USER:?Configura EDUINNOVATE_DB_USER en .env}"
+      MARIADB_PASSWORD: "${EDUINNOVATE_DB_PASSWORD:?Configura EDUINNOVATE_DB_PASSWORD en .env}"
+      MARIADB_ROOT_PASSWORD: "${MARIADB_ROOT_PASSWORD:?Configura MARIADB_ROOT_PASSWORD en .env}"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./eduinnovate.sql:/docker-entrypoint-initdb.d/01-eduinnovate.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  phpmyadmin:
+    image: phpmyadmin:5.2-apache
+    restart: unless-stopped
+    environment:
+      PMA_HOST: db
+      PMA_PORT: "3306"
+    ports:
+      - "${EDUINNOVATE_PHPMYADMIN_PORT:-8081}:80"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:

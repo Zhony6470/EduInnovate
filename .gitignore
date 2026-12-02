@@ -1,0 +1,11 @@
+# Variables de entorno y secretos locales.
+.env
+.env.*
+!.env.example
+
+# Archivos enviados por los usuarios: se conservan solo en el equipo local.
+uploads/*
+!uploads/.gitkeep
+
+# Copias de seguridad locales que no forman parte del proyecto.
+EduInnovate-backup/
