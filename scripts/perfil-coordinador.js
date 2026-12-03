@@ -63,6 +63,8 @@ function actualizarDatos() {
     formData.append('telefono', telefono);
     formData.append('new-password', newPassword);
     formData.append('accion', 'actualizar_datos');
+    formData.append('confirm-new-password', confirmNewPassword);
+    formData.append('csrf_token', document.querySelector('meta[name="csrf-token"]')?.content || '');
 
     fetch('../php/perfil-coordinador.php', {
         method: 'POST',
