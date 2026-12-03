@@ -45,7 +45,7 @@ if ($html === false) {
 $csrfToken = htmlspecialchars(auth_csrf_token(), ENT_QUOTES, 'UTF-8');
 $csrfMeta = '<meta name="csrf-token" content="' . $csrfToken . '">';
 
-$html = preg_replace('/<\/head>/i', $csrfMeta . '\n</head>', $html, 1) ?? $html;
+$html = preg_replace('/<\/head>/i', $csrfMeta . "\n</head>", $html, 1) ?? $html;
 
 // El enlace antiguo solo llevaba al inicio; ahora envía una solicitud POST
 // para destruir la sesión y después redirige al inicio público.
@@ -86,7 +86,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 HTML;
 
-$html = preg_replace('/<\/body>/i', $logoutScript . '\n</body>', $html, 1) ?? ($html . $logoutScript);
+$html = preg_replace('/<\/body>/i', $logoutScript . "\n</body>", $html, 1) ?? ($html . $logoutScript);
 
 header('Content-Type: text/html; charset=utf-8');
 echo $html;
