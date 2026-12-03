@@ -1,5 +1,9 @@
 <?php
-session_start();  // Asegúrate de que la sesión esté iniciada
+declare(strict_types=1);
+
+require_once __DIR__ . '/auth.php';
+auth_require_role('profesor', true);
+
 
 include 'connection.php';
 
