@@ -45,6 +45,13 @@ if (
     exit('Completa todos los campos con datos válidos.');
 }
 
+$csrfToken = $_POST['csrf_token'] ?? null;
+
+if (!is_string($csrfToken) || !auth_validate_csrf_token($csrfToken)) {
+    http_response_code(403);
+    exit('Actualiza la página e inténtalo nuevamente.');
+}
+
 // La contraseña inicial continúa siendo la cédula, como en el sistema actual.
 $hashedPassword = password_hash($cedula, PASSWORD_DEFAULT);
 
