@@ -50,8 +50,11 @@ function deleteStudent(cedula, nombre, apellido) {
     const confirmation = confirm(`¿Estás seguro de que deseas eliminar al estudiante ${nombre} ${apellido}?`);
     
     if (confirmation) {
-        fetch(`../php/eliminar-estudiante.php?cedula=${cedula}`, {
+        fetch(`../php/eliminar-estudiante.php?cedula=${encodeURIComponent(cedula)}`, {
             method: 'DELETE',
+            headers: {
+                'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || ''
+            }
         })
         .then(response => {
             if (response.ok) {
