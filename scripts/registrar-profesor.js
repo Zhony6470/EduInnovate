@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', function() {
         event.preventDefault(); // Prevenir el envío del formulario por defecto
 
         const formData = new FormData(registerForm);
+        formData.append('csrf_token', document.querySelector('meta[name="csrf-token"]')?.content || '');
 
         fetch('../php/registro-profesor.php', {
             method: 'POST',
