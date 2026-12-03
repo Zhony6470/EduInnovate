@@ -66,7 +66,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 body: new URLSearchParams({
                     accion: 'agregar_curso',
                     carrera_id: carreraId,
-                    nombre: nombreCurso
+                    nombre: nombreCurso,
+                    csrf_token: document.querySelector('meta[name="csrf-token"]')?.content || ''
                 })
             })
             .then(response => response.json())
@@ -101,7 +102,8 @@ function eliminarCurso(cursoId) {
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: new URLSearchParams({
                 accion: 'eliminar_curso',
-                curso_id: cursoId
+                curso_id: cursoId,
+                csrf_token: document.querySelector('meta[name="csrf-token"]')?.content || ''
             })
         })
         .then(response => response.json())

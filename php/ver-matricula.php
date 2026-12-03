@@ -1,4 +1,11 @@
 <?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/auth.php';
+$professorId = auth_require_role('profesor', true);
+
+header('Content-Type: application/json; charset=utf-8');
+
 // Incluir archivo de conexión
 include 'connection.php';
 
@@ -11,9 +18,9 @@ if ($cursoId <= 0) {
 }
 
 // Paso 1: Obtener la carrera asociada al curso
-$sqlCarrera = "SELECT carrera_id FROM cursos WHERE id = ?";
+$sqlCarrera = "SELECT carrera_id FROM cursos WHERE id = ? AND profesor_id = ?";
 $stmtCarrera = $conn->prepare($sqlCarrera);
-$stmtCarrera->bind_param("i", $cursoId);
+$stmtCarrera->bind_param("ii", $cursoId, $professorId);
 $stmtCarrera->execute();
 $resultCarrera = $stmtCarrera->get_result();
 

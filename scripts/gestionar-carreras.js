@@ -40,8 +40,14 @@ document.addEventListener("DOMContentLoaded", () => {
                         const grupoId = button.dataset.id;
                         const confirmacion = confirm("¿Está seguro de que desea eliminar este grupo?");
                         if (confirmacion) {
-                            fetch(`../php/gestionar-carreras.php?action=eliminar&id=${grupoId}`, {
-                                method: 'GET'
+                            fetch('../php/gestionar-carreras.php', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                                body: new URLSearchParams({
+                                    action: 'eliminar',
+                                    id: grupoId,
+                                    csrf_token: document.querySelector('meta[name="csrf-token"]')?.content || ''
+                                })
                             })
                             .then(response => {
                                 if (!response.ok) {

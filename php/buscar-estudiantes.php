@@ -1,4 +1,9 @@
 <?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/auth.php';
+auth_require_role('coordinador', true);
+
 include 'connection.php';
 
 $query = isset($_GET['query']) ? $_GET['query'] : '';

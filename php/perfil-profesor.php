@@ -1,48 +1,136 @@
 <?php
-// Incluir archivo de conexión
-include 'connection.php';
+declare(strict_types=1);
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $accion = $_POST['accion'];
+require_once __DIR__ . '/auth.php';
 
-    if ($accion === 'buscar') {
-        $cedula = $_POST['cedula'];
+$userId = auth_require_role('profesor', true);
 
-        $sql = "SELECT * FROM profesores WHERE cedula = '$cedula'";
-        $result = $conn->query($sql);
+header('Content-Type: application/json; charset=utf-8');
 
-        if ($result->num_rows > 0) {
-            $data = $result->fetch_assoc();
-            echo json_encode($data);
-        } else {
-            echo json_encode(['error' => 'Profesor no encontrado']);
-        }
-    } elseif ($accion === 'actualizar_datos') {
-        $cedula = $_POST['cedula'];
-        $nombre = $_POST['nombre'];
-        $apellido = $_POST['apellido'];
-        $email = $_POST['email'];
-        $telefono = $_POST['telefono'];
-        $newPassword = $_POST['new-password'];
-
-        // Actualizar datos del coordinador
-        $sql = "UPDATE profesores SET nombre = '$nombre', apellido = '$apellido', email = '$email', telefono = '$telefono'";
-
-        // Si se proporciona una nueva contraseña, se actualiza también
-        if (!empty($newPassword)) {
-            $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
-            $sql .= ", password = '$hashedPassword'";
-        }
-
-        $sql .= " WHERE cedula = '$cedula'";
-
-        if ($conn->query($sql) === TRUE) {
-            echo json_encode(['success' => 'Datos actualizados correctamente']);
-        } else {
-            echo json_encode(['error' => 'Error al actualizar los datos']);
-        }
-    }
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    header('Allow: POST');
+    auth_json_error(405, 'METHOD_NOT_ALLOWED', 'Método no permitido.');
 }
 
-$conn->close();
-?>
+$action = $_POST['accion'] ?? '';
+$cedula = $_POST['cedula'] ?? null;
+
+if (!is_string($action) || !in_array($action, ['buscar', 'actualizar_datos'], true)) {
+    auth_json_error(400, 'INVALID_ACTION', 'La operación solicitada no es válida.');
+}
+
+if (!is_string($cedula) || trim($cedula) === '') {
+    auth_json_error(422, 'INVALID_ID', 'Debes indicar tu cédula.');
+}
+
+$cedula = trim($cedula);
+
+require_once __DIR__ . '/connection.php';
+
+try {
+    if ($action === 'buscar') {
+        // La cédula debe corresponder al ID guardado en la sesión.
+        $sql = 'SELECT cedula, nombre, apellido, email, telefono
+                FROM profesores
+                WHERE id = ? AND cedula = ?
+                LIMIT 1';
+        $stmt = $conn->prepare($sql);
+        $stmt->bind_param('is', $userId, $cedula);
+        $stmt->execute();
+
+        $profile = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if (!$profile) {
+            http_response_code(404);
+            echo json_encode(['error' => 'No se encontró tu perfil.']);
+        } else {
+            echo json_encode($profile, JSON_UNESCAPED_UNICODE);
+        }
+
+        exit;
+    }
+
+    $csrfToken = $_POST['csrf_token'] ?? null;
+
+    if (!is_string($csrfToken) || !auth_validate_csrf_token($csrfToken)) {
+        auth_json_error(403, 'CSRF_VALIDATION_FAILED', 'Actualiza la página e inténtalo nuevamente.');
+    }
+
+    $nombre = $_POST['nombre'] ?? null;
+    $apellido = $_POST['apellido'] ?? null;
+    $emailInput = $_POST['email'] ?? null;
+    $telefono = $_POST['telefono'] ?? null;
+    $newPassword = $_POST['new-password'] ?? '';
+    $confirmPassword = $_POST['confirm-new-password'] ?? '';
+
+    if (
+        !is_string($nombre) || trim($nombre) === ''
+        || !is_string($apellido) || trim($apellido) === ''
+        || !is_string($emailInput)
+        || !is_string($telefono) || trim($telefono) === ''
+        || !is_string($newPassword)
+        || !is_string($confirmPassword)
+    ) {
+        auth_json_error(422, 'INVALID_PROFILE_DATA', 'Completa los campos obligatorios correctamente.');
+    }
+
+    $nombre = trim($nombre);
+    $apellido = trim($apellido);
+    $email = filter_var(trim($emailInput), FILTER_VALIDATE_EMAIL);
+    $telefono = trim($telefono);
+
+    if ($email === false) {
+        auth_json_error(422, 'INVALID_EMAIL', 'El correo electrónico no es válido.');
+    }
+
+    if ($newPassword !== '' && (
+        strlen($newPassword) < 8
+        || !hash_equals($newPassword, $confirmPassword)
+    )) {
+        auth_json_error(422, 'INVALID_PASSWORD', 'La nueva contraseña debe tener al menos 8 caracteres y coincidir con su confirmación.');
+    }
+
+    if ($newPassword !== '') {
+        $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+        $sql = 'UPDATE profesores
+                SET nombre = ?, apellido = ?, email = ?, telefono = ?, password = ?
+                WHERE id = ? AND cedula = ?';
+        $stmt = $conn->prepare($sql);
+        $stmt->bind_param(
+            'sssssis',
+            $nombre,
+            $apellido,
+            $email,
+            $telefono,
+            $hashedPassword,
+            $userId,
+            $cedula
+        );
+    } else {
+        $sql = 'UPDATE profesores
+                SET nombre = ?, apellido = ?, email = ?, telefono = ?
+                WHERE id = ? AND cedula = ?';
+        $stmt = $conn->prepare($sql);
+        $stmt->bind_param(
+            'ssssis',
+            $nombre,
+            $apellido,
+            $email,
+            $telefono,
+            $userId,
+            $cedula
+        );
+    }
+
+    $stmt->execute();
+    $stmt->close();
+
+    echo json_encode(['success' => 'Datos actualizados correctamente.'], JSON_UNESCAPED_UNICODE);
+} catch (mysqli_sql_exception $exception) {
+    error_log('Error al actualizar el perfil de profesor: ' . $exception->getMessage());
+    http_response_code(500);
+    echo json_encode(['error' => 'No se pudieron actualizar los datos.'], JSON_UNESCAPED_UNICODE);
+} finally {
+    $conn->close();
+}

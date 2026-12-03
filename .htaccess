@@ -1,0 +1,6 @@
+Options -Indexes -MultiViews
+
+RewriteEngine On
+
+# Todas las páginas HTML dentro de los paneles pasan por el control de acceso.
+RewriteRule ^(estudiante|profesor|coordinador)/([A-Za-z0-9_-]+\.html)$ php/panel-gate.php?path=$1/$2 [END,QSA]

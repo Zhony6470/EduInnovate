@@ -1,27 +1,49 @@
 <?php
-// Mostrar errores para depuración
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
+declare(strict_types=1);
 
-// Incluir archivo de conexión
-include 'connection.php'; // Asegúrate de que connection.php esté en la misma carpeta
+require_once __DIR__ . '/auth.php';
 
-// Obtener la cédula del profesor a eliminar
-$cedula = $_GET['cedula'];
+auth_require_role('coordinador', true);
+header('Content-Type: application/json; charset=utf-8');
 
-// Preparar y ejecutar la consulta para eliminar el profesor
-$sql = "DELETE FROM profesores WHERE cedula = ?";
-$stmt = $conn->prepare($sql);
-$stmt->bind_param("s", $cedula);
-
-if ($stmt->execute()) {
-    echo json_encode(["message" => "Profesor eliminado exitosamente."]);
-} else {
-    echo json_encode(["message" => "Error al eliminar el profesor: " . $stmt->error]);
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'DELETE') {
+    header('Allow: DELETE');
+    auth_json_error(405, 'METHOD_NOT_ALLOWED', 'Método no permitido.');
 }
 
-// Cerrar declaración y conexión
-$stmt->close();
-$conn->close();
-?>
+$csrfToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
+
+if (!is_string($csrfToken) || !auth_validate_csrf_token($csrfToken)) {
+    auth_json_error(403, 'CSRF_VALIDATION_FAILED', 'Actualiza la página e inténtalo nuevamente.');
+}
+
+$cedula = $_GET['cedula'] ?? null;
+
+if (!is_string($cedula) || trim($cedula) === '') {
+    auth_json_error(422, 'INVALID_ID', 'La cédula indicada no es válida.');
+}
+
+require_once __DIR__ . '/connection.php';
+
+try {
+    $stmt = $conn->prepare('DELETE FROM profesores WHERE cedula = ?');
+    $cedula = trim($cedula);
+    $stmt->bind_param('s', $cedula);
+    $stmt->execute();
+    $deleted = $stmt->affected_rows > 0;
+    $stmt->close();
+
+    if (!$deleted) {
+        http_response_code(404);
+        echo json_encode(['error' => 'No se encontró el profesor.']);
+        exit;
+    }
+
+    echo json_encode(['success' => true, 'message' => 'Profesor eliminado exitosamente.']);
+} catch (mysqli_sql_exception $exception) {
+    error_log('Error al eliminar profesor: ' . $exception->getMessage());
+    http_response_code(500);
+    echo json_encode(['error' => 'No se pudo eliminar el profesor.']);
+} finally {
+    $conn->close();
+}

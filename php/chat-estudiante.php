@@ -1,9 +1,12 @@
 <?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/auth.php';
+auth_require_role('estudiante', true);
+
 include 'connection.php';
 
 header('Content-Type: application/json');
-session_start();
-
 $accion = isset($_POST['accion']) ? $_POST['accion'] : '';
 
 if ($accion === 'cargar_mensajes') {

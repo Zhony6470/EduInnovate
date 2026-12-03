@@ -61,10 +61,11 @@ function publicarAnuncio() {
     if (titulo && contenido) {
         fetch('../php/anuncios.php', {
             method: 'POST',
-            body: new URLSearchParams({ 
+            body: new URLSearchParams({
                 accion: 'publicar',
                 titulo: titulo,
-                contenido: contenido 
+                contenido: contenido,
+                csrf_token: document.querySelector('meta[name="csrf-token"]')?.content || ''
             })
         })
         .then(response => response.json())
@@ -86,7 +87,8 @@ function eliminarAnuncio(id) {
         method: 'POST',
         body: new URLSearchParams({ 
             accion: 'eliminar',
-            id: id 
+            id: id,
+            csrf_token: document.querySelector('meta[name="csrf-token"]')?.content || ''
         })
     })
     .then(response => response.json())

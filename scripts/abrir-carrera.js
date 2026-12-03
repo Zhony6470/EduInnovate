@@ -65,7 +65,8 @@ document.addEventListener('DOMContentLoaded', function() {
             fetch('../php/crear-carrera.php', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || ''
                 },
                 body: JSON.stringify({
                     carreraNombre: carreraNombre,

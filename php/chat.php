@@ -1,8 +1,12 @@
 <?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/auth.php';
+auth_require_role('profesor', true);
+
 include 'connection.php';
 
 header('Content-Type: application/json');
-session_start(); // Inicia la sesión para acceder a `profesor_id`
 
 $accion = $_POST['accion'];
 
