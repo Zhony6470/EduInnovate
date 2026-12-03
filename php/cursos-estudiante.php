@@ -1,5 +1,9 @@
 <?php
-session_start();
+declare(strict_types=1);
+
+require_once __DIR__ . '/auth.php';
+auth_require_role('estudiante', true);
+
 include 'connection.php';
 
 $estudiante_id = $_SESSION['estudiante_id'];
