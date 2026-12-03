@@ -1,41 +1,89 @@
 <?php
+declare(strict_types=1);
 
-// Cargar la conexión centralizada a la base de datos.
-require_once __DIR__ . "/connection.php";
+require_once __DIR__ . '/auth.php';
 
-// Obtener datos del formulario.
-$nombre = $_POST['nombre'];
-$apellido = $_POST['apellido'];
-$cedula = $_POST['cedula'];
-$email = $_POST['email'];
-$telefono = $_POST['telefono'];
-$password = $cedula; // Usar la cédula como contraseña.
-$hashed_password = password_hash($password, PASSWORD_DEFAULT); // Hash de la contraseña.
+// Solo un coordinador puede registrar estudiantes.
+auth_require_role('coordinador', true);
 
-// Comprobar si la cédula o el correo ya están registrados.
-$check_sql = "SELECT * FROM estudiantes WHERE cedula = ? OR email = ?";
-$stmt = $conn->prepare($check_sql);
-$stmt->bind_param("ss", $cedula, $email);
-$stmt->execute();
-$result = $stmt->get_result();
-
-if ($result->num_rows > 0) {
-    echo "El estudiante ya está registrado.";
-} else {
-    // Insertar estudiante.
-    $sql = "INSERT INTO estudiantes (nombre, apellido, cedula, email, telefono, password) VALUES (?, ?, ?, ?, ?, ?)";
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("ssssss", $nombre, $apellido, $cedula, $email, $telefono, $hashed_password);
-
-    if ($stmt->execute()) {
-        echo "Estudiante registrado exitosamente.";
-    } else {
-        error_log("Error al registrar estudiante: " . $stmt->error);
-        http_response_code(500);
-        echo "No se pudo registrar el estudiante.";
-    }
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    header('Allow: POST');
+    auth_json_error(405, 'METHOD_NOT_ALLOWED', 'Método no permitido.');
 }
 
-// Cerrar la declaración y la conexión.
-$stmt->close();
-$conn->close();
+function obtenerCampoRegistro(string $campo): ?string
+{
+    $valor = $_POST[$campo] ?? null;
+
+    if (!is_string($valor)) {
+        return null;
+    }
+
+    $valor = trim($valor);
+
+    return $valor !== '' ? $valor : null;
+}
+
+$nombre = obtenerCampoRegistro('nombre');
+$apellido = obtenerCampoRegistro('apellido');
+$cedula = obtenerCampoRegistro('cedula');
+$emailInput = obtenerCampoRegistro('email');
+$telefono = obtenerCampoRegistro('telefono');
+
+$email = $emailInput !== null
+    ? filter_var($emailInput, FILTER_VALIDATE_EMAIL)
+    : false;
+
+if (
+    $nombre === null
+    || $apellido === null
+    || $cedula === null
+    || $email === false
+    || $telefono === null
+) {
+    http_response_code(422);
+    exit('Completa todos los campos con datos válidos.');
+}
+
+// La contraseña inicial continúa siendo la cédula, como en el sistema actual.
+$hashedPassword = password_hash($cedula, PASSWORD_DEFAULT);
+
+require_once __DIR__ . '/connection.php';
+
+try {
+    $checkSql = 'SELECT id FROM estudiantes WHERE cedula = ? OR email = ? LIMIT 1';
+    $checkStmt = $conn->prepare($checkSql);
+    $checkStmt->bind_param('ss', $cedula, $email);
+    $checkStmt->execute();
+
+    $existingStudent = $checkStmt->get_result()->fetch_assoc();
+    $checkStmt->close();
+
+    if ($existingStudent) {
+        http_response_code(409);
+        exit('El estudiante ya está registrado.');
+    }
+
+    $insertSql = 'INSERT INTO estudiantes (nombre, apellido, cedula, email, telefono, password)
+                  VALUES (?, ?, ?, ?, ?, ?)';
+    $insertStmt = $conn->prepare($insertSql);
+    $insertStmt->bind_param(
+        'ssssss',
+        $nombre,
+        $apellido,
+        $cedula,
+        $email,
+        $telefono,
+        $hashedPassword
+    );
+    $insertStmt->execute();
+    $insertStmt->close();
+
+    echo 'Estudiante registrado exitosamente.';
+} catch (mysqli_sql_exception $exception) {
+    error_log('Error al registrar estudiante: ' . $exception->getMessage());
+    http_response_code(500);
+    echo 'No se pudo registrar el estudiante.';
+} finally {
+    $conn->close();
+}
